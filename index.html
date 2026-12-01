@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emoji Text Art Generator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --surface: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    #emojiInput {
+      text-align: center;
+      font-size: 1.4rem;
+      padding: 9px 12px;
+    }
+
+    .quick-emojis {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+
+    .quick-emojis span {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .emoji-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.2s;
+    }
+
+    .emoji-chip:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .direction-group {
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .direction-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 18px;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .direction-btn.active {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .spacing-wrap {
+      min-width: 230px;
+      flex: 1;
+      max-width: 300px;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .output-header label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .copy-btn {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .copy-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .copy-btn.copied {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .clear-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    textarea#output {
+      width: 100%;
+      min-height: 340px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 1rem;
+      line-height: 1.25;
+      white-space: pre;
+      overflow: auto;
+      resize: vertical;
+      outline: none;
+    }
+
+    .note {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Emoji Text Art Maker</h1>
+    <p class="subtitle">Type your text, choose an emoji, and switch between Vertical or Horizontal layout.</p>
+
+    <div class="controls">
+      <div class="field">
+        <label for="emojiInput">Emoji Box</label>
+        <input type="text" id="emojiInput" value="⚫" placeholder="⚫" />
+      </div>
+      <div class="field">
+        <label for="textInput">Type Something</label>
+        <input type="text" id="textInput" value="Hello" placeholder="Type text (A-Z, 0-9)..." />
+      </div>
+    </div>
+
+    <div class="quick-emojis">
+      <span>Quick pick:</span>
+      <button type="button" class="emoji-chip">⚫</button>
+      <button type="button" class="emoji-chip">😂</button>
+      <button type="button" class="emoji-chip">❤️</button>
+      <button type="button" class="emoji-chip">🔥</button>
+      <button type="button" class="emoji-chip">⭐</button>
+      <button type="button" class="emoji-chip">🎉</button>
+      <button type="button" class="emoji-chip">👍</button>
+      <button type="button" class="emoji-chip">💎</button>
+    </div>
+
+    <div class="options-row">
+      <div class="field">
+        <label>Direction</label>
+        <div class="direction-group">
+          <button type="button" class="direction-btn active" data-dir="vertical">Vertical</button>
+          <button type="button" class="direction-btn" data-dir="horizontal">Horizontal</button>
+        </div>
+      </div>
+
+      <div class="field spacing-wrap">
+        <label for="spaceScale">App Spacing Pattern</label>
+        <select id="spaceScale">
+          <option value="3.334" selected>Messaging App Pattern (10 spaces / 3 blanks)</option>
+          <option value="3">Tight Spaces (9 spaces / 3 blanks)</option>
+          <option value="4">Wide Spaces (12 spaces / 3 blanks)</option>
+          <option value="2">Monospace / Code (6 spaces / 3 blanks)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="output-header">
+      <label for="output">Generated Pattern</label>
+      <div class="btn-row">
+        <button type="button" class="action-btn clear-btn" id="clearBtn">Clear</button>
+        <button type="button" class="action-btn copy-btn" id="copyBtn">Copy Art</button>
+      </div>
+    </div>
+
+    <textarea id="output" readonly spellcheck="false"></textarea>
+    <p class="note">
+      Tip: Just like your example, proportional spaces may look slightly uneven in some editors, but align cleanly when pasted into WhatsApp / messaging apps.
+    </p>
+  </div>
+
+  <script>
+    // 5x5 pixel patterns matching the exact H, E, L, O style
+    const FONT_5X5 = {
+      A: ["01110", "10001", "11111", "10001", "10001"],
+      B: ["11110", "10001", "11110", "10001", "11110"],
+      C: ["11111", "10000", "10000", "10000", "11111"],
+      D: ["11110", "10001", "10001", "10001", "11110"],
+      E: ["11111", "10000", "11111", "10000", "11111"],
+      F: ["11111", "10000", "11110", "10000", "10000"],
+      G: ["11111", "10000", "10111", "10001", "11111"],
+      H: ["10001", "10001", "11111", "10001", "10001"],
+      I: ["11111", "00100", "00100", "00100", "11111"],
+      J: ["11111", "00100", "00100", "10100", "11100"],
+      K: ["10001", "10010", "11100", "10010", "10001"],
+      L: ["10000", "10000", "10000", "10000", "11111"],
+      M: ["10001", "11011", "10101", "10001", "10001"],
+      N: ["10001", "11001", "10101", "10011", "10001"],
+      O: ["11111", "10001", "10001", "10001", "11111"],
+      P: ["11111", "10001", "11111", "10000", "10000"],
+      Q: ["11111", "10001", "10101", "10010", "11101"],
+      R: ["11110", "10001", "11110", "10010", "10001"],
+      S: ["11111", "10000", "11111", "00001", "11111"],
+      T: ["11111", "00100", "00100", "00100", "00100"],
+      U: ["10001", "10001", "10001", "10001", "11111"],
+      V: ["10001", "10001", "10001", "01010", "00100"],
+      W: ["10001", "10001", "10101", "11011", "10001"],
+      X: ["10001", "01010", "00100", "01010", "10001"],
+      Y: ["10001", "01010", "00100", "00100", "00100"],
+      Z: ["11111", "00010", "00100", "01000", "11111"],
+      "0": ["11111", "10011", "10101", "11001", "11111"],
+      "1": ["00100", "01100", "00100", "00100", "11111"],
+      "2": ["11111", "00001", "11111", "10000", "11111"],
+      "3": ["11111", "00001", "11111", "00001", "11111"],
+      "4": ["10001", "10001", "11111", "00001", "00001"],
+      "5": ["11111", "10000", "11111", "00001", "11111"],
+      "6": ["11111", "10000", "11111", "10001", "11111"],
+      "7": ["11111", "00001", "00010", "00100", "01000"],
+      "8": ["11111", "10001", "11111", "10001", "11111"],
+      "9": ["11111", "10001", "11111", "00001", "11111"],
+      "!": ["00100", "00100", "00100", "00000", "00100"],
+      "?": ["11111", "00001", "00111", "00000", "00100"],
+      ".": ["00000", "00000", "00000", "00000", "00100"],
+      "-": ["00000", "00000", "11111", "00000", "00000"],
+      "+": ["00000", "00100", "11111", "00100", "00000"],
+      ":": ["00000", "00100", "00000", "00100", "00000"]
+    };
+
+    const emojiInput = document.getElementById("emojiInput");
+    const textInput = document.getElementById("textInput");
+    const spaceScale = document.getElementById("spaceScale");
+    const output = document.getElementById("output");
+    const copyBtn = document.getElementById("copyBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const dirButtons = document.querySelectorAll(".direction-btn");
+    const emojiChips = document.querySelectorAll(".emoji-chip");
+
+    let direction = "vertical";
+
+    // Safely extract the first full emoji (handles ZWJ & multi-codepoint emojis)
+    function getFirstEmoji(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return "⚫";
+      if (typeof Intl !== "undefined" && Intl.Segmenter) {
+        const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+        const first = segmenter.segment(trimmed)[Symbol.iterator]().next();
+        return first.value ? first.value.segment : "⚫";
+      }
+      return Array.from(trimmed)[0] || "⚫";
+    }
+
+    // Converts a binary string row (e.g. "10001") into emoji + proportional spaces
+    function renderBinaryRow(binaryRow, emoji, scale) {
+      // Trim trailing 0s so lines like E's middle/L's top don't have extra spaces
+      const trimmed = binaryRow.replace(/0+$/, "");
+      if (!trimmed) return "";
+
+      return trimmed.replace(/0+|1/g, (match) => {
+        if (match === "1") return emoji;
+        const spaceCount = Math.round(match.length * scale);
+        return " ".repeat(spaceCount);
+      });
+    }
+
+    function generateArt() {
+      const emoji = getFirstEmoji(emojiInput.value);
+      const rawText = textInput.value.toUpperCase();
+      const scale = parseFloat(spaceScale.value) || 3.334;
+
+      if (!rawText.trim()) {
+        output.value = "";
+        return;
+      }
+
+      if (direction === "vertical") {
+        const blocks = [];
+        for (const ch of rawText) {
+          if (ch === " " || ch === "\n") {
+            blocks.push(""); // Extra gap between words
+            continue;
+          }
+          const grid = FONT_5X5[ch];
+          if (!grid) continue;
+          const lines = grid.map((row) => renderBinaryRow(row, emoji, scale));
+          blocks.push(lines.join("\n"));
+        }
+        output.value = blocks.join("\n\n");
+      } else {
+        // Horizontal mode: merge letter grids row-by-row with a 1-column blank gap
+        const linesInput = rawText.split("\n");
+        const renderedLineGroups = [];
+
+        for (const line of linesInput) {
+          const chars = Array.from(line).filter((ch) => ch === " " || FONT_5X5[ch]);
+          if (chars.length === 0) continue;
+
+          const combinedRows = ["", "", "", "", ""];
+          chars.forEach((ch, idx) => {
+            const isSpace = ch === " ";
+            const grid = isSpace
+              ? ["00", "00", "00", "00", "00"]
+              : FONT_5X5[ch];
+
+            for (let r = 0; r < 5; r++) {
+              if (idx > 0) combinedRows[r] += "0"; // 1-column gap between letters
+              combinedRows[r] += grid[r];
+            }
+          });
+
+          const renderedRows = combinedRows.map((row) => renderBinaryRow(row, emoji, scale));
+          renderedLineGroups.push(renderedRows.join("\n"));
+        }
+
+        output.value = renderedLineGroups.join("\n\n");
+      }
+    }
+
+    // Event listeners
+    emojiInput.addEventListener("input", generateArt);
+    textInput.addEventListener("input", generateArt);
+    spaceScale.addEventListener("change", generateArt);
+
+    emojiChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        emojiInput.value = chip.textContent;
+        generateArt();
+      });
+    });
+
+    dirButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        dirButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        direction = btn.dataset.dir;
+        generateArt();
+      });
+    });
+
+    clearBtn.addEventListener("click", () => {
+      textInput.value = "";
+      generateArt();
+      textInput.focus();
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (!output.value) return;
+      try {
+        await navigator.clipboard.writeText(output.value);
+      } catch {
+        output.select();
+        document.execCommand("copy");
+      }
+      copyBtn.textContent = "Copied!";
+      copyBtn.classList.add("copied");
+      setTimeout(() => {
+        copyBtn.textContent = "Copy Art";
+        copyBtn.classList.remove("copied");
+      }, 1500);
+    });
+
+    // Initial render
+    generateArt();
+  </script>
+</body>
+</html>
